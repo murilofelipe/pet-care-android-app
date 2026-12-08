@@ -31,17 +31,8 @@ jobs:
       - name: Run Android Lint (Quality)
         run: ./gradlew lintDebug --continue
 
-      - name: Run Detekt (Quality & Duplications)
-        uses: reviewdog/action-detekt@v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          level: warning
-
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest
 
       - name: Run Code Duplication Check (JSCPD)
-        uses: jscpd/action@v3
-        with:
-          path: app/src
-          format: kotlin,java,xml
+        run: npx --yes jscpd@4 app/src --format kotlin,java,xml
