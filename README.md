@@ -61,6 +61,22 @@ Documentação detalhada: [`docs/architecture/current.md`](docs/architecture/cur
    > (`API_BASE_URL`) se necessário.
 3. Faça login com um usuário existente do Sition Web.
 
+## 🧪 Testes e CI
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug   # o mesmo que o CI roda
+./gradlew connectedDebugAndroidTest                   # instrumentado (precisa de emulador/aparelho)
+```
+
+- Unitários (`app/src/test`): ViewModels de login, pets e gastos (MockK +
+  coroutines-test), mapeamentos DTO → entity e `AuthInterceptor`.
+- Instrumentado (`app/src/androidTest`): login → lista de pets contra um
+  `MockWebServer`, com Room em memória.
+- CI (`.github/workflows/quality.yml`): `assembleDebug`, lint e testes
+  unitários em PR e push para `develop`, `beta` e `main`.
+- **Sessão expirada:** um 401 em chamada autenticada faz o `AuthInterceptor`
+  avisar o `SessionViewModel`, que limpa token e cache local e volta ao login.
+
 ## 📂 Estrutura
 
 ```text

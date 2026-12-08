@@ -28,6 +28,7 @@ utensílios/ração, financeiro, cache offline (Room). Próximos passos:
 ## Comandos
 
 - Build: `./gradlew :app:assembleDebug` — instalar: `./gradlew installDebug`
+- Verificação (igual ao CI): `./gradlew testDebugUnitTest lintDebug assembleDebug`
 - **Antes de testar** (emulador ou aparelho físico): `adb reverse tcp:8080 tcp:8080`
   (debug aponta para `http://127.0.0.1:8080/`; o túnel cai quando o aparelho
   desconecta). Backend: `make run` no repo sition-web (Flyway aplica a V12).
