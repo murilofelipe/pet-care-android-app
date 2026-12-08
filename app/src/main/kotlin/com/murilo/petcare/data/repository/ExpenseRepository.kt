@@ -32,7 +32,7 @@ class ExpenseRepository @Inject constructor(
     }
 }
 
-private fun ExpenseDto.toEntity() = ExpenseEntity(
+internal fun ExpenseDto.toEntity() = ExpenseEntity(
     id = id,
     petId = animalId,
     petName = animalName,

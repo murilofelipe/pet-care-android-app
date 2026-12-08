@@ -80,7 +80,7 @@ class PetRepository @Inject constructor(
         apiCall { api.revokeVetAccess(petId, accessId) }
 }
 
-private fun PetDto.toEntity(shared: Boolean) = PetEntity(
+internal fun PetDto.toEntity(shared: Boolean) = PetEntity(
     id = id,
     ownerId = ownerId,
     ownerName = ownerName,
@@ -95,7 +95,7 @@ private fun PetDto.toEntity(shared: Boolean) = PetEntity(
     shared = shared,
 )
 
-private fun HealthRecordDto.toEntity() = HealthRecordEntity(
+internal fun HealthRecordDto.toEntity() = HealthRecordEntity(
     id = id,
     petId = animalId,
     recordedByName = recordedByName,

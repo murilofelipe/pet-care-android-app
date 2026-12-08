@@ -5,10 +5,14 @@ import okhttp3.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Anexa o JWT em toda chamada, exceto nos endpoints públicos de /auth/. */
+/**
+ * Anexa o JWT em toda chamada, exceto nos endpoints públicos de /auth/.
+ * Se uma chamada autenticada voltar 401, a sessão expirou: avisa via [SessionEvents].
+ */
 @Singleton
 class AuthInterceptor @Inject constructor(
     private val tokenStore: TokenStore,
+    private val sessionEvents: SessionEvents,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -23,6 +27,8 @@ class AuthInterceptor @Inject constructor(
         } else {
             request
         }
-        return chain.proceed(finalRequest)
+        val response = chain.proceed(finalRequest)
+        if (response.code == 401 && token != null) sessionEvents.notifyExpired()
+        return response
     }
 }
