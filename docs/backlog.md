@@ -21,10 +21,10 @@ Room, docs + ADR. Validado em aparelho físico contra backend V12.
 - [ ] Pull-to-refresh nas listas (pets, itens, gastos, como-vet)
 
 ### Sprint B — Qualidade
-- [ ] Testes unitários: ViewModels (login, pets, gastos) e mapeamentos DTO↔entity
-- [ ] Teste instrumentado mínimo: fluxo login → lista de pets (MockWebServer)
-- [ ] CI GitHub Actions: `assembleDebug` + lint em PR para `develop`
-- [ ] Tratamento de sessão expirada (401 → logout automático + volta ao login)
+- [x] Testes unitários: ViewModels (login, pets, gastos) e mapeamentos DTO↔entity
+- [x] Teste instrumentado mínimo: fluxo login → lista de pets (MockWebServer)
+- [x] CI GitHub Actions: `assembleDebug` + lint + testes em PR/push para `develop`, `beta` e `main`
+- [x] Tratamento de sessão expirada (401 → logout automático + volta ao login)
 
 ### Sprint C — Saúde e histórico
 - [ ] Editar/excluir registro de saúde (backend: `PUT/DELETE /pets/{id}/health/{recordId}` — exige PR no sition-web)

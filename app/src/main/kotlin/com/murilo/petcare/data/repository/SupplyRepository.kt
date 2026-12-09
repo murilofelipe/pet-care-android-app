@@ -36,7 +36,7 @@ class SupplyRepository @Inject constructor(
     }
 }
 
-private fun SupplyDto.toEntity() = SupplyEntity(
+internal fun SupplyDto.toEntity() = SupplyEntity(
     id = id,
     name = name,
     category = category,

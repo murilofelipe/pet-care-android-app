@@ -3,6 +3,7 @@ package com.murilo.petcare.ui.session
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.murilo.petcare.data.auth.Session
+import com.murilo.petcare.data.auth.SessionEvents
 import com.murilo.petcare.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,7 +23,13 @@ sealed interface SessionState {
 @HiltViewModel
 class SessionViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    sessionEvents: SessionEvents,
 ) : ViewModel() {
+
+    init {
+        // 401 em chamada autenticada: limpa token e cache; o estado vira LoggedOut e mostra o login
+        viewModelScope.launch { sessionEvents.expired.collect { authRepository.logout() } }
+    }
 
     val state: StateFlow<SessionState> = authRepository.session
         .map { session ->

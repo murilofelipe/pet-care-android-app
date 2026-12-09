@@ -56,6 +56,22 @@ Detailed docs: [`docs/architecture/current.md`](docs/architecture/current.md) ·
    > `app/build.gradle.kts` (`API_BASE_URL`) if needed.
 3. Log in with an existing Sition Web user.
 
+## 🧪 Tests and CI
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug   # same as CI
+./gradlew connectedDebugAndroidTest                   # instrumented (needs emulator/device)
+```
+
+- Unit (`app/src/test`): login, pets and expenses ViewModels (MockK +
+  coroutines-test), DTO → entity mappers and `AuthInterceptor`.
+- Instrumented (`app/src/androidTest`): login → pet list against a
+  `MockWebServer`, with in-memory Room.
+- CI (`.github/workflows/quality.yml`): `assembleDebug`, lint and unit tests on
+  PRs and pushes to `develop`, `beta` and `main`.
+- **Expired session:** a 401 on an authenticated call makes `AuthInterceptor`
+  notify `SessionViewModel`, which clears token and local cache and returns to login.
+
 ## 📂 Structure
 
 ```text

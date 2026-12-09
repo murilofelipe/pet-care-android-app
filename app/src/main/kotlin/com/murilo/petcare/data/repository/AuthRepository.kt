@@ -5,7 +5,9 @@ import com.murilo.petcare.data.auth.TokenStore
 import com.murilo.petcare.data.local.PetCareDatabase
 import com.murilo.petcare.data.remote.PetCareApi
 import com.murilo.petcare.data.remote.dto.LoginRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,6 +36,6 @@ class AuthRepository @Inject constructor(
 
     suspend fun logout() {
         tokenStore.clear()
-        database.clearAllTables()
+        withContext(Dispatchers.IO) { database.clearAllTables() }
     }
 }
