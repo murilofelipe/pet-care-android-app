@@ -30,6 +30,7 @@ Room, docs + ADR. Validado em aparelho físico contra backend V12.
 - [x] Editar/excluir registro de saúde (`PUT/DELETE /pets/{id}/health/{recordId}`; só o autor altera; 409 se ligado a administração de medicamento)
 - [x] Tela "próximas doses" agregada (`GET /pets/health/upcoming`; ícone de calendário na barra superior)
 - [x] Lembretes locais de vacina com WorkManager + notificação (ADR 003; reposição de itens ficou de fora)
+- [ ] Lembrete local de reposição de itens (pet-supplies) no mesmo worker do ADR 003
 
 ## Fase 2 — Conexões externas (escopo do prompt original) ⛔
 
