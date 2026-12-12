@@ -70,6 +70,11 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
+    // Lembretes locais de saúde (WorkManager + Worker injetado pelo Hilt)
+    implementation(libs.work.runtime.ktx)
+    implementation(libs.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+
     // Rede (Retrofit + OkHttp + kotlinx.serialization)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)

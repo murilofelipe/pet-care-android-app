@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.murilo.petcare.data.auth.Session
 import com.murilo.petcare.data.auth.SessionEvents
 import com.murilo.petcare.data.repository.AuthRepository
+import com.murilo.petcare.reminders.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,11 +25,16 @@ sealed interface SessionState {
 class SessionViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     sessionEvents: SessionEvents,
+    private val reminderScheduler: ReminderScheduler,
 ) : ViewModel() {
 
     init {
         // 401 em chamada autenticada: limpa token e cache; o estado vira LoggedOut e mostra o login
         viewModelScope.launch { sessionEvents.expired.collect { authRepository.logout() } }
+        // Lembretes de saúde só existem com sessão; cobre login, abertura do app, logout e 401
+        viewModelScope.launch {
+            authRepository.session.collect { if (it != null) reminderScheduler.agendar() else reminderScheduler.cancelar() }
+        }
     }
 
     val state: StateFlow<SessionState> = authRepository.session
