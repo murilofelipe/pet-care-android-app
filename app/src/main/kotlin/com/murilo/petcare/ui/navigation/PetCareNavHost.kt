@@ -1,6 +1,7 @@
 package com.murilo.petcare.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,8 +18,18 @@ import com.murilo.petcare.ui.upcoming.UpcomingScreen
 fun PetCareNavHost(
     session: Session,
     onLogout: () -> Unit,
+    abrirProximas: Boolean = false,
+    onProximasAbertas: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+
+    // Toque numa notificação de lembrete: abre a tela Próximas doses
+    LaunchedEffect(abrirProximas) {
+        if (abrirProximas) {
+            navController.navigate("upcoming") { launchSingleTop = true }
+            onProximasAbertas()
+        }
+    }
 
     NavHost(navController = navController, startDestination = "home") {
 
