@@ -2,15 +2,16 @@ package com.murilo.petcare.ui.pets
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.murilo.petcare.data.remote.dto.HealthRecordRequest
+import com.murilo.petcare.ui.common.DateField
+import com.murilo.petcare.ui.common.MoneyField
 import com.murilo.petcare.ui.common.isValidIsoDateOrBlank
+import com.murilo.petcare.ui.common.moneyDigitsToAmount
 import java.time.LocalDate
 
 /**
@@ -53,22 +54,19 @@ fun HealthRecordDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                DateField(
                     value = date,
                     onValueChange = { date = it },
-                    label = { Text(if (isVaccine) "Data de aplicação * (aaaa-mm-dd)" else "Início * (aaaa-mm-dd)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    label = if (isVaccine) "Data de aplicação *" else "Início *",
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 if (isVaccine) {
-                    OutlinedTextField(
+                    DateField(
                         value = nextDueDate,
                         onValueChange = { nextDueDate = it },
-                        label = { Text("Próxima dose (aaaa-mm-dd)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        label = "Próxima dose",
+                        clearable = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
@@ -100,22 +98,19 @@ fun HealthRecordDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedTextField(
+                    DateField(
                         value = endDate,
                         onValueChange = { endDate = it },
-                        label = { Text("Fim do tratamento (aaaa-mm-dd)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        label = "Fim do tratamento",
+                        clearable = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
 
-                OutlinedTextField(
-                    value = cost,
-                    onValueChange = { cost = it },
-                    label = { Text("Custo (R$)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                MoneyField(
+                    digits = cost,
+                    onDigitsChange = { cost = it },
+                    label = "Custo",
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
@@ -136,13 +131,11 @@ fun HealthRecordDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val costValue = cost.trim().replace(',', '.')
                 error = when {
                     description.isBlank() -> "Informe a descrição"
                     date.isBlank() || !date.isValidIsoDateOrBlank() -> "Data inválida (use aaaa-mm-dd)"
                     !nextDueDate.isValidIsoDateOrBlank() -> "Próxima dose inválida (use aaaa-mm-dd)"
                     !endDate.isValidIsoDateOrBlank() -> "Data fim inválida (use aaaa-mm-dd)"
-                    costValue.isNotBlank() && costValue.toDoubleOrNull() == null -> "Custo inválido"
                     else -> null
                 }
                 if (error == null) {
@@ -152,7 +145,7 @@ fun HealthRecordDialog(
                             description = description.trim(),
                             date = date.trim(),
                             nextDueDate = nextDueDate.trim().ifBlank { null },
-                            cost = costValue.toDoubleOrNull(),
+                            cost = moneyDigitsToAmount(cost),
                             notes = notes.trim().ifBlank { null },
                             vaccineBatch = vaccineBatch.trim().ifBlank { null },
                             appliedBy = appliedBy.trim().ifBlank { null },

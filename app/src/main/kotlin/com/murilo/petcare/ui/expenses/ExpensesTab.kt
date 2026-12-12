@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -12,10 +11,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,10 +23,13 @@ import com.murilo.petcare.data.local.ExpenseEntity
 import com.murilo.petcare.data.local.PetEntity
 import com.murilo.petcare.data.remote.dto.ExpenseRequest
 import com.murilo.petcare.ui.common.ConfirmDeleteDialog
+import com.murilo.petcare.ui.common.DateField
 import com.murilo.petcare.ui.common.EnumDropdown
 import com.murilo.petcare.ui.common.ErrorDialog
 import com.murilo.petcare.ui.common.Labels
+import com.murilo.petcare.ui.common.MoneyField
 import com.murilo.petcare.ui.common.isValidIsoDateOrBlank
+import com.murilo.petcare.ui.common.moneyDigitsToAmount
 import com.murilo.petcare.ui.common.toBrDate
 import com.murilo.petcare.ui.common.toMoney
 import java.time.LocalDate
@@ -48,58 +50,62 @@ fun ExpensesTab(
     var deleting by remember { mutableStateOf<ExpenseEntity?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            ElevatedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(
-                        "Total do mês",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(monthTotal.toMoney(), style = MaterialTheme.typography.headlineMedium)
-                }
-            }
-
-            if (expenses.isEmpty() && !busy) {
-                Column(
+        PullToRefreshBox(
+            isRefreshing = busy,
+            onRefresh = viewModel::refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                ElevatedCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                        .padding(16.dp),
                 ) {
-                    Icon(
-                        Icons.Default.Payments,
-                        contentDescription = null,
-                        modifier = Modifier.size(56.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "Nenhum gasto registrado.",
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    items(expenses, key = { it.id }) { expense ->
-                        ExpenseCard(expense = expense, onDelete = { deleting = expense })
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            "Total do mês",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(monthTotal.toMoney(), style = MaterialTheme.typography.headlineMedium)
                     }
-                    item { Spacer(Modifier.height(72.dp)) }
+                }
+
+                if (expenses.isEmpty() && !busy) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(32.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(
+                            Icons.Default.Payments,
+                            contentDescription = null,
+                            modifier = Modifier.size(56.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Nenhum gasto registrado.",
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(expenses, key = { it.id }) { expense ->
+                            ExpenseCard(expense = expense, onDelete = { deleting = expense })
+                        }
+                        item { Spacer(Modifier.height(72.dp)) }
+                    }
                 }
             }
-        }
-
-        if (busy) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
         FloatingActionButton(
@@ -207,12 +213,10 @@ private fun ExpenseFormDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = { amount = it },
-                    label = { Text("Valor (R$) *") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                MoneyField(
+                    digits = amount,
+                    onDigitsChange = { amount = it },
+                    label = "Valor *",
                     modifier = Modifier.fillMaxWidth(),
                 )
                 EnumDropdown(
@@ -222,12 +226,10 @@ private fun ExpenseFormDialog(
                     onSelect = { category = it },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                DateField(
                     value = date,
                     onValueChange = { date = it },
-                    label = { Text("Data * (aaaa-mm-dd)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    label = "Data *",
                     modifier = Modifier.fillMaxWidth(),
                 )
                 EnumDropdown(
@@ -253,7 +255,7 @@ private fun ExpenseFormDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val amountValue = amount.trim().replace(',', '.').toDoubleOrNull()
+                val amountValue = moneyDigitsToAmount(amount)
                 error = when {
                     description.isBlank() -> "Informe a descrição"
                     amountValue == null || amountValue <= 0 -> "Valor inválido"
