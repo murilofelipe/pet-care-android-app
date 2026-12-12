@@ -1,6 +1,7 @@
 package com.murilo.petcare.data.remote
 
 import com.murilo.petcare.data.remote.dto.*
+import retrofit2.Response
 import retrofit2.http.*
 
 /**
@@ -45,6 +46,23 @@ interface PetCareApi {
         @Path("petId") petId: String,
         @Body request: HealthRecordRequest,
     ): HealthRecordDto
+
+    @PUT("api/v1/pets/{petId}/health/{recordId}")
+    suspend fun updateHealthRecord(
+        @Path("petId") petId: String,
+        @Path("recordId") recordId: String,
+        @Body request: HealthRecordRequest,
+    ): HealthRecordDto
+
+    @DELETE("api/v1/pets/{petId}/health/{recordId}")
+    suspend fun deleteHealthRecord(
+        @Path("petId") petId: String,
+        @Path("recordId") recordId: String,
+    ): Response<Unit>
+
+    /** Próximos vencimentos (vacina/retorno) de todos os pets do tutor. Não paginado. */
+    @GET("api/v1/pets/health/upcoming")
+    suspend fun listUpcomingHealth(): List<UpcomingHealthDto>
 
     // ── Acesso de veterinário ───────────────────────────────────────────────
 

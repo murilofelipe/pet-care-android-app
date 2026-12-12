@@ -44,6 +44,9 @@ interface HealthRecordDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(records: List<HealthRecordEntity>)
 
+    @Query("DELETE FROM health_records WHERE id = :id")
+    suspend fun deleteById(id: String)
+
     @Query("DELETE FROM health_records WHERE petId = :petId")
     suspend fun clearForPet(petId: String)
 

@@ -12,10 +12,11 @@ private val lenientJson = Json { ignoreUnknownKeys = true }
  * Executa uma chamada de API traduzindo falhas para mensagens amigáveis
  * (extrai o campo "message" do ErrorResponseDTO do Sition Web quando houver).
  */
-suspend fun <T> apiCall(block: suspend () -> T): Result<T> = try {
+suspend fun <T> apiCall(forbiddenMessage: String? = null, block: suspend () -> T): Result<T> = try {
     Result.success(block())
 } catch (e: HttpException) {
-    Result.failure(Exception(extractMessage(e)))
+    // 403 com mensagem própria da operação (ex.: só o autor edita) tem prioridade sobre a do servidor
+    Result.failure(Exception(if (e.code() == 403 && forbiddenMessage != null) forbiddenMessage else extractMessage(e)))
 } catch (e: IOException) {
     Result.failure(Exception("Sem conexão com o servidor. Verifique sua internet."))
 } catch (e: Exception) {

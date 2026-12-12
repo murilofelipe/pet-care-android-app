@@ -9,9 +9,11 @@ import com.murilo.petcare.data.remote.dto.HealthRecordDto
 import com.murilo.petcare.data.remote.dto.HealthRecordRequest
 import com.murilo.petcare.data.remote.dto.PetDto
 import com.murilo.petcare.data.remote.dto.PetRequest
+import com.murilo.petcare.data.remote.dto.UpcomingHealthDto
 import com.murilo.petcare.data.remote.dto.VetAccessDto
 import com.murilo.petcare.data.remote.dto.VetAccessRequest
 import kotlinx.coroutines.flow.Flow
+import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -71,6 +73,23 @@ class PetRepository @Inject constructor(
         healthRecordDao.upsertAll(listOf(created.toEntity()))
     }
 
+    /** 403 = não é o autor do registro; 409 chega com a mensagem do servidor (ex.: ligado a uma administração). */
+    suspend fun updateHealthRecord(petId: String, recordId: String, request: HealthRecordRequest): Result<Unit> =
+        apiCall(forbiddenMessage = HEALTH_FORBIDDEN) {
+            val updated = api.updateHealthRecord(petId, recordId, request)
+            healthRecordDao.upsertAll(listOf(updated.toEntity()))
+        }
+
+    suspend fun deleteHealthRecord(petId: String, recordId: String): Result<Unit> =
+        apiCall(forbiddenMessage = HEALTH_FORBIDDEN) {
+            val response = api.deleteHealthRecord(petId, recordId)
+            if (!response.isSuccessful) throw HttpException(response)
+            healthRecordDao.deleteById(recordId)
+        }
+
+    suspend fun listUpcomingHealth(): Result<List<UpcomingHealthDto>> =
+        apiCall { api.listUpcomingHealth() }
+
     // Acesso de veterinário — sem cache local: sempre online
     suspend fun listVetAccess(petId: String): Result<List<VetAccessDto>> =
         apiCall { api.listVetAccess(petId) }
@@ -81,6 +100,8 @@ class PetRepository @Inject constructor(
     suspend fun revokeVetAccess(petId: String, accessId: String): Result<Unit> =
         apiCall { api.revokeVetAccess(petId, accessId) }
 }
+
+internal const val HEALTH_FORBIDDEN = "Só quem criou o registro pode alterá-lo"
 
 internal fun PetDto.toEntity(shared: Boolean) = PetEntity(
     id = id,

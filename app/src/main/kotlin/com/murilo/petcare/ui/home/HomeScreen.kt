@@ -3,6 +3,7 @@ package com.murilo.petcare.ui.home
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Payments
@@ -32,6 +33,7 @@ fun HomeScreen(
     onLogout: () -> Unit,
     onAddPet: () -> Unit,
     onOpenPet: (String) -> Unit,
+    onOpenUpcoming: () -> Unit,
 ) {
     var currentTab by rememberSaveable { mutableStateOf(HomeTab.PETS) }
     var confirmLogout by remember { mutableStateOf(false) }
@@ -41,6 +43,9 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("Olá, ${session.userName.substringBefore(" ")}") },
                 actions = {
+                    IconButton(onClick = onOpenUpcoming) {
+                        Icon(Icons.Default.Event, contentDescription = "Próximas doses")
+                    }
                     IconButton(onClick = { confirmLogout = true }) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Sair")
                     }

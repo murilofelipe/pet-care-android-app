@@ -44,6 +44,8 @@ fun PetDetailScreen(
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
 
     var recordDialogType by remember { mutableStateOf<String?>(null) } // VACINA | MEDICACAO
+    var editingRecord by remember { mutableStateOf<HealthRecordEntity?>(null) }
+    var deletingRecord by remember { mutableStateOf<HealthRecordEntity?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf("TODOS") }
 
@@ -152,7 +154,12 @@ fun PetDetailScreen(
                 }
             } else {
                 items(visibleRecords, key = { it.id }) { record ->
-                    HealthRecordCard(record)
+                    HealthRecordCard(
+                        record = record,
+                        busy = busy,
+                        onEdit = { editingRecord = record },
+                        onDelete = { deletingRecord = record },
+                    )
                 }
             }
 
@@ -214,6 +221,29 @@ fun PetDetailScreen(
         )
     }
 
+    editingRecord?.let { record ->
+        HealthRecordDialog(
+            type = record.type,
+            initial = record,
+            onDismiss = { editingRecord = null },
+            onSave = { request ->
+                editingRecord = null
+                viewModel.updateHealthRecord(record.id, request)
+            },
+        )
+    }
+
+    ConfirmDeleteDialog(
+        visible = deletingRecord != null,
+        title = "Excluir registro",
+        text = "O registro \"${deletingRecord?.description.orEmpty()}\" será removido do histórico. Confirmar?",
+        onConfirm = {
+            deletingRecord?.let { viewModel.deleteHealthRecord(it.id) }
+            deletingRecord = null
+        },
+        onDismiss = { deletingRecord = null },
+    )
+
     ConfirmDeleteDialog(
         visible = confirmDelete,
         title = "Excluir pet",
@@ -241,7 +271,12 @@ private fun InfoRow(label: String, value: String) {
 }
 
 @Composable
-private fun HealthRecordCard(record: HealthRecordEntity) {
+private fun HealthRecordCard(
+    record: HealthRecordEntity,
+    busy: Boolean,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -275,12 +310,22 @@ private fun HealthRecordCard(record: HealthRecordEntity) {
             record.endDate?.takeIf { it.isNotBlank() }?.let { Detail("Fim do tratamento", it.toBrDate()) }
             record.cost?.let { Detail("Custo", it.toMoney()) }
             record.notes?.takeIf { it.isNotBlank() }?.let { Detail("Obs.", it) }
-            record.recordedByName?.takeIf { it.isNotBlank() }?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Registrado por $it",
+                    record.recordedByName?.takeIf { it.isNotBlank() }?.let { "Registrado por $it" }.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
+                // O servidor só aceita editar vacina e medicação
+                if (record.type == "VACINA" || record.type == "MEDICACAO") {
+                    IconButton(onClick = onEdit, enabled = !busy) {
+                        Icon(Icons.Default.Edit, contentDescription = "Editar registro de ${record.description}")
+                    }
+                }
+                IconButton(onClick = onDelete, enabled = !busy) {
+                    Icon(Icons.Default.Delete, contentDescription = "Excluir registro de ${record.description}")
+                }
             }
         }
     }
