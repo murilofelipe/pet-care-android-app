@@ -101,30 +101,7 @@ fun PetCard(pet: PetEntity, onClick: () -> Unit, subtitle: String? = null) {
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (pet.photoUri.isNullOrBlank()) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Default.Pets,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(36.dp),
-                    )
-                }
-            } else {
-                AsyncImage(
-                    model = pet.photoUri,
-                    contentDescription = pet.name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape),
-                )
-            }
+            PetAvatar(petId = pet.id, name = pet.name, remoteUrl = pet.photoUri)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(pet.name, style = MaterialTheme.typography.titleMedium)

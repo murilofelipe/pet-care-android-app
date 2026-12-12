@@ -44,9 +44,11 @@ class PetRepository @Inject constructor(
         petDao.replaceAll(shared = true, pets = pets.map { it.toEntity(shared = true) })
     }
 
-    suspend fun createPet(request: PetRequest): Result<Unit> = apiCall {
+    /** Devolve o id do pet criado (a foto local é nomeada por ele). */
+    suspend fun createPet(request: PetRequest): Result<String> = apiCall {
         val created = api.createPet(request)
         petDao.upsertAll(listOf(created.toEntity(shared = false)))
+        created.id
     }
 
     suspend fun updatePet(petId: String, request: PetRequest): Result<Unit> = apiCall {

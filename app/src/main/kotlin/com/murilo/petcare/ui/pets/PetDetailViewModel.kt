@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.murilo.petcare.data.local.HealthRecordEntity
 import com.murilo.petcare.data.local.PetEntity
+import com.murilo.petcare.data.photo.PetPhotoStore
 import com.murilo.petcare.data.remote.dto.HealthRecordRequest
 import com.murilo.petcare.data.remote.dto.VetAccessDto
 import com.murilo.petcare.data.repository.PetRepository
@@ -21,6 +22,7 @@ import javax.inject.Inject
 class PetDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val petRepository: PetRepository,
+    private val photoStore: PetPhotoStore,
 ) : ViewModel() {
 
     val petId: String = checkNotNull(savedStateHandle["petId"])
@@ -98,7 +100,10 @@ class PetDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _busy.value = true
             petRepository.deletePet(petId)
-                .onSuccess { _deleted.value = true }
+                .onSuccess {
+                    photoStore.delete(petId)
+                    _deleted.value = true
+                }
                 .onFailure { _error.value = it.message }
             _busy.value = false
         }

@@ -87,6 +87,9 @@ fun PetDetailScreen(
                 pet?.let { p ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                PetAvatar(petId = p.id, name = p.name, remoteUrl = p.photoUri, size = 120.dp)
+                            }
                             InfoRow("Espécie", p.species)
                             if (!p.breed.isNullOrBlank()) InfoRow("Raça", p.breed)
                             if (!p.gender.isNullOrBlank()) InfoRow("Sexo", Labels.of(Labels.genders, p.gender))

@@ -1,8 +1,10 @@
 package com.murilo.petcare.ui.pets
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.murilo.petcare.data.photo.PetPhotoStore
 import com.murilo.petcare.data.remote.dto.PetRequest
 import com.murilo.petcare.data.repository.PetRepository
 import com.murilo.petcare.ui.common.isValidIsoDateOrBlank
@@ -22,6 +24,11 @@ data class PetFormState(
     val birthDate: String = "",
     val weight: String = "",
     val photoUri: String = "",
+    /** Foto escolhida no picker, ainda não copiada (só vai ao disco ao salvar). */
+    val newPhoto: String? = null,
+    val removePhoto: Boolean = false,
+    /** Já existe foto local para este pet (editando). */
+    val hasLocalPhoto: Boolean = false,
     val notes: String = "",
     val loading: Boolean = false,
     val saving: Boolean = false,
@@ -33,6 +40,7 @@ data class PetFormState(
 class PetFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val petRepository: PetRepository,
+    private val photoStore: PetPhotoStore,
 ) : ViewModel() {
 
     val petId: String? = savedStateHandle["petId"]
@@ -53,6 +61,7 @@ class PetFormViewModel @Inject constructor(
                         birthDate = pet.birthDate.orEmpty(),
                         weight = pet.weight?.toString().orEmpty(),
                         photoUri = pet.photoUri.orEmpty(),
+                        hasLocalPhoto = photoStore.file(id).exists(),
                         notes = pet.notes.orEmpty(),
                         loading = false,
                     )
@@ -97,10 +106,17 @@ class PetFormViewModel @Inject constructor(
             val result = if (petId == null) {
                 petRepository.createPet(request)
             } else {
-                petRepository.updatePet(petId, request)
+                petRepository.updatePet(petId, request).map { petId }
             }
             result
-                .onSuccess { _state.value = _state.value.copy(saving = false, saved = true) }
+                .onSuccess { id ->
+                    // Foto é local: se falhar, o pet já foi salvo — só avisa no log do estado.
+                    when {
+                        s.removePhoto -> photoStore.delete(id)
+                        s.newPhoto != null -> photoStore.save(id, Uri.parse(s.newPhoto))
+                    }
+                    _state.value = _state.value.copy(saving = false, saved = true)
+                }
                 .onFailure { _state.value = _state.value.copy(saving = false, error = it.message) }
         }
     }
