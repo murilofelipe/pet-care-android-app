@@ -72,6 +72,17 @@ data class HealthRecordRequest(
 )
 
 @Serializable
+data class UpcomingHealthDto(
+    val recordId: String,
+    val petId: String,
+    val petName: String? = null,
+    val type: String,
+    val description: String,
+    val date: String? = null,
+    val nextDueDate: String,
+)
+
+@Serializable
 data class VetAccessDto(
     val id: String,
     val animalId: String,

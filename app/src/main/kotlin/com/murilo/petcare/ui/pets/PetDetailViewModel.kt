@@ -72,6 +72,26 @@ class PetDetailViewModel @Inject constructor(
         }
     }
 
+    fun updateHealthRecord(recordId: String, request: HealthRecordRequest) {
+        viewModelScope.launch {
+            _busy.value = true
+            petRepository.updateHealthRecord(petId, recordId, request)
+                .onSuccess { petRepository.refreshHealthRecords(petId) }
+                .onFailure { _error.value = it.message }
+            _busy.value = false
+        }
+    }
+
+    fun deleteHealthRecord(recordId: String) {
+        viewModelScope.launch {
+            _busy.value = true
+            petRepository.deleteHealthRecord(petId, recordId)
+                .onSuccess { petRepository.refreshHealthRecords(petId) }
+                .onFailure { _error.value = it.message }
+            _busy.value = false
+        }
+    }
+
     fun grantVetAccess(email: String) {
         if (email.isBlank()) {
             _error.value = "Informe o e-mail do veterinário"

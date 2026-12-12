@@ -7,9 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.murilo.petcare.data.local.HealthRecordEntity
 import com.murilo.petcare.data.remote.dto.HealthRecordRequest
 import com.murilo.petcare.ui.common.DateField
 import com.murilo.petcare.ui.common.MoneyField
+import com.murilo.petcare.ui.common.amountToMoneyDigits
 import com.murilo.petcare.ui.common.isValidIsoDateOrBlank
 import com.murilo.petcare.ui.common.moneyDigitsToAmount
 import java.time.LocalDate
@@ -22,26 +24,35 @@ import java.time.LocalDate
 @Composable
 fun HealthRecordDialog(
     type: String,
+    initial: HealthRecordEntity? = null,
     onDismiss: () -> Unit,
     onSave: (HealthRecordRequest) -> Unit,
 ) {
     val isVaccine = type == "VACINA"
 
-    var description by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf(LocalDate.now().toString()) }
-    var nextDueDate by remember { mutableStateOf("") }
-    var vaccineBatch by remember { mutableStateOf("") }
-    var appliedBy by remember { mutableStateOf("") }
-    var dosage by remember { mutableStateOf("") }
-    var frequency by remember { mutableStateOf("") }
-    var endDate by remember { mutableStateOf("") }
-    var cost by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf(initial?.description.orEmpty()) }
+    var date by remember { mutableStateOf(initial?.date ?: LocalDate.now().toString()) }
+    var nextDueDate by remember { mutableStateOf(initial?.nextDueDate.orEmpty()) }
+    var vaccineBatch by remember { mutableStateOf(initial?.vaccineBatch.orEmpty()) }
+    var appliedBy by remember { mutableStateOf(initial?.appliedBy.orEmpty()) }
+    var dosage by remember { mutableStateOf(initial?.dosage.orEmpty()) }
+    var frequency by remember { mutableStateOf(initial?.frequency.orEmpty()) }
+    var endDate by remember { mutableStateOf(initial?.endDate.orEmpty()) }
+    var cost by remember { mutableStateOf(initial?.cost?.let { amountToMoneyDigits(it) }.orEmpty()) }
+    var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (isVaccine) "Registrar vacina" else "Registrar medicação") },
+        title = {
+            Text(
+                when {
+                    initial != null -> if (isVaccine) "Editar vacina" else "Editar medicação"
+                    isVaccine -> "Registrar vacina"
+                    else -> "Registrar medicação"
+                }
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),

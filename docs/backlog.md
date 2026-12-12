@@ -27,8 +27,8 @@ Room, docs + ADR. Validado em aparelho físico contra backend V12.
 - [x] Tratamento de sessão expirada (401 → logout automático + volta ao login)
 
 ### Sprint C — Saúde e histórico
-- [ ] Editar/excluir registro de saúde (backend: `PUT/DELETE /pets/{id}/health/{recordId}` — exige PR no sition-web)
-- [ ] Tela "próximas doses" agregada (endpoint `/health/upcoming` já existe no padrão rural; expor no `/pets`)
+- [x] Editar/excluir registro de saúde (`PUT/DELETE /pets/{id}/health/{recordId}`; só o autor altera; 409 se ligado a administração de medicamento)
+- [x] Tela "próximas doses" agregada (`GET /pets/health/upcoming`; ícone de calendário na barra superior)
 - [ ] Lembretes locais de vacina/reposição com WorkManager + notificação (sem backend; ponte até os alarmes por e-mail da Fase 3)
 
 ## Fase 2 — Conexões externas (escopo do prompt original) ⛔

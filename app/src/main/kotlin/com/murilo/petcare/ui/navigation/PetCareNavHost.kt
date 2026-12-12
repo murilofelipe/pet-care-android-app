@@ -10,6 +10,7 @@ import com.murilo.petcare.data.auth.Session
 import com.murilo.petcare.ui.home.HomeScreen
 import com.murilo.petcare.ui.pets.PetDetailScreen
 import com.murilo.petcare.ui.pets.PetFormScreen
+import com.murilo.petcare.ui.upcoming.UpcomingScreen
 
 /** Grafo de navegação do app autenticado. */
 @Composable
@@ -26,6 +27,14 @@ fun PetCareNavHost(
                 session = session,
                 onLogout = onLogout,
                 onAddPet = { navController.navigate("pet_form") },
+                onOpenPet = { petId -> navController.navigate("pet_detail/$petId") },
+                onOpenUpcoming = { navController.navigate("upcoming") },
+            )
+        }
+
+        composable("upcoming") {
+            UpcomingScreen(
+                onBack = { navController.popBackStack() },
                 onOpenPet = { petId -> navController.navigate("pet_detail/$petId") },
             )
         }
