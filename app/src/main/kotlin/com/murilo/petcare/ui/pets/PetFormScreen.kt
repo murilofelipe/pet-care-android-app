@@ -1,5 +1,9 @@
 package com.murilo.petcare.ui.pets
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -103,13 +107,33 @@ fun PetFormScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = state.photoUri,
-                onValueChange = { v -> viewModel.update { copy(photoUri = v) } },
-                label = { Text("URL da foto") },
-                singleLine = true,
+            val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null) viewModel.update { copy(newPhoto = uri.toString(), removePhoto = false) }
+            }
+            val hasPhoto = state.newPhoto != null ||
+                (!state.removePhoto && (state.hasLocalPhoto || state.photoUri.isNotBlank()))
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PetAvatar(
+                    petId = viewModel.petId,
+                    name = state.name,
+                    remoteUrl = state.photoUri,
+                    size = 72.dp,
+                    overrideModel = state.newPhoto,
+                    hideStored = state.removePhoto,
+                )
+                OutlinedButton(onClick = {
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text(if (hasPhoto) "Trocar foto" else "Escolher foto") }
+                if (hasPhoto) {
+                    TextButton(onClick = {
+                        viewModel.update { copy(newPhoto = null, removePhoto = true, photoUri = "") }
+                    }) { Text("Remover") }
+                }
+            }
             OutlinedTextField(
                 value = state.notes,
                 onValueChange = { v -> viewModel.update { copy(notes = v) } },
