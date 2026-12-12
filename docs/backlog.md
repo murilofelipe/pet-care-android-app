@@ -29,7 +29,7 @@ Room, docs + ADR. Validado em aparelho físico contra backend V12.
 ### Sprint C — Saúde e histórico
 - [x] Editar/excluir registro de saúde (`PUT/DELETE /pets/{id}/health/{recordId}`; só o autor altera; 409 se ligado a administração de medicamento)
 - [x] Tela "próximas doses" agregada (`GET /pets/health/upcoming`; ícone de calendário na barra superior)
-- [ ] Lembretes locais de vacina/reposição com WorkManager + notificação (sem backend; ponte até os alarmes por e-mail da Fase 3)
+- [x] Lembretes locais de vacina com WorkManager + notificação (ADR 003; reposição de itens ficou de fora)
 
 ## Fase 2 — Conexões externas (escopo do prompt original) ⛔
 
