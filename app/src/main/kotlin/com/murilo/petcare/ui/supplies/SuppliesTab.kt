@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.murilo.petcare.data.local.SupplyEntity
 import com.murilo.petcare.data.remote.dto.SupplyRequest
 import com.murilo.petcare.ui.common.ConfirmDeleteDialog
+import com.murilo.petcare.ui.common.DateField
 import com.murilo.petcare.ui.common.EnumDropdown
 import com.murilo.petcare.ui.common.ErrorDialog
 import com.murilo.petcare.ui.common.Labels
@@ -44,48 +46,52 @@ fun SuppliesTab(
     var deleting by remember { mutableStateOf<SupplyEntity?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (supplies.isEmpty() && !busy) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(
-                    Icons.Default.Inventory2,
-                    contentDescription = null,
-                    modifier = Modifier.size(56.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Nenhum item cadastrado.\nControle ração e utensílios por aqui.",
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(supplies, key = { it.id }) { supply ->
-                    SupplyCard(
-                        supply = supply,
-                        onClick = {
-                            editing = supply
-                            showForm = true
-                        },
-                        onDelete = { deleting = supply },
+        PullToRefreshBox(
+            isRefreshing = busy,
+            onRefresh = viewModel::refresh,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            if (supplies.isEmpty() && !busy) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(32.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        Icons.Default.Inventory2,
+                        contentDescription = null,
+                        modifier = Modifier.size(56.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Nenhum item cadastrado.\nControle ração e utensílios por aqui.",
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                item { Spacer(Modifier.height(72.dp)) }
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(supplies, key = { it.id }) { supply ->
+                        SupplyCard(
+                            supply = supply,
+                            onClick = {
+                                editing = supply
+                                showForm = true
+                            },
+                            onDelete = { deleting = supply },
+                        )
+                    }
+                    item { Spacer(Modifier.height(72.dp)) }
+                }
             }
-        }
-
-        if (busy) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
         FloatingActionButton(
@@ -216,20 +222,18 @@ private fun SupplyFormDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                DateField(
                     value = purchaseDate,
                     onValueChange = { purchaseDate = it },
-                    label = { Text("Data de compra (aaaa-mm-dd)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    label = "Data de compra",
+                    clearable = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                DateField(
                     value = replacementDate,
                     onValueChange = { replacementDate = it },
-                    label = { Text("Reposição prevista (aaaa-mm-dd)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    label = "Reposição prevista",
+                    clearable = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (error != null) {

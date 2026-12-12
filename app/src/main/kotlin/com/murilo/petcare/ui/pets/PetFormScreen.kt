@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.murilo.petcare.ui.common.DateField
 import com.murilo.petcare.ui.common.EnumDropdown
 import com.murilo.petcare.ui.common.Labels
 
@@ -87,12 +88,11 @@ fun PetFormScreen(
                 onSelect = { v -> viewModel.update { copy(gender = v) } },
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            DateField(
                 value = state.birthDate,
                 onValueChange = { v -> viewModel.update { copy(birthDate = v) } },
-                label = { Text("Nascimento (aaaa-mm-dd)") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                label = "Nascimento",
+                clearable = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
